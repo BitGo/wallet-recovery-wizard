@@ -255,8 +255,8 @@ export function UtxoForm({
         </div>
         <div className="tw-mb-4">
           <FormikPasswordfield
-            HelperText="The passphrase of the wallet."
-            Label="Wallet Passphrase"
+            HelperText="The passphrase of the wallet or Safe."
+            Label="Wallet/Safe Passphrase"
             name="walletPassphrase"
             Width="fill"
           />

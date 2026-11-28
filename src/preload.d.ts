@@ -61,6 +61,14 @@ import type {
   SafeRecoveryRequest,
   SafeRecoveryResult,
 } from '../electron/safe/safeRecovery';
+
+// Renderer code imports these here: a .ts file cannot import from electron/
+// directly, because that project is built separately (TS6305).
+export type {
+  SafeDiscoveryRow,
+  SafeRecoveryProgress,
+  SafeWalletRequest,
+} from '../electron/safe/safeRecovery';
 import type * as EthLikeCommon from '@ethereumjs/common';
 import { EvmCcrNonBitgoCoinConfigType } from '~/helpers/config';
 

@@ -3,10 +3,11 @@ import { FormikHelpers } from 'formik';
 import type { Dispatch, SetStateAction } from 'react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { AlertBannerContext } from '~/contexts';
+import { AlertBannerContext, SafeRecoverySessionContext } from '~/contexts';
 import { NonBitGoRecoveryCoin } from './NonBitGoRecoveryCoin';
 import type { UtxoFormProps, UtxoFormValues } from './UtxoForm';
 import type { SolanaFormProps } from './SolanaForm';
+import type { SafeWalletRequest } from '~/preload';
 
 const txHex = '0200000001abcdef';
 const transactionHex = '0200000001fedcba';
@@ -80,6 +81,11 @@ vi.mock('./UtxoForm', async () => {
   };
 });
 
+const safeSessionState: [
+  SafeWalletRequest | undefined,
+  Dispatch<SetStateAction<SafeWalletRequest | undefined>>,
+] = [undefined, vi.fn()];
+
 function NavigationState() {
   const location = useLocation();
   return (
@@ -139,18 +145,20 @@ describe('NonBitGoRecoveryCoin PSBT recovery', () => {
 
     render(
       <AlertBannerContext.Provider value={alertState}>
-        <MemoryRouter initialEntries={['/test/non-bitgo-recovery/btc']}>
-          <Routes>
-            <Route
-              path="/:env/non-bitgo-recovery/:coin"
-              element={<NonBitGoRecoveryCoin />}
-            />
-            <Route
-              path="/:env/non-bitgo-recovery/:coin/success"
-              element={<NavigationState />}
-            />
-          </Routes>
-        </MemoryRouter>
+        <SafeRecoverySessionContext.Provider value={safeSessionState}>
+          <MemoryRouter initialEntries={['/test/non-bitgo-recovery/btc']}>
+            <Routes>
+              <Route
+                path="/:env/non-bitgo-recovery/:coin"
+                element={<NonBitGoRecoveryCoin />}
+              />
+              <Route
+                path="/:env/non-bitgo-recovery/:coin/success"
+                element={<NavigationState />}
+              />
+            </Routes>
+          </MemoryRouter>
+        </SafeRecoverySessionContext.Provider>
       </AlertBannerContext.Provider>
     );
 
@@ -181,18 +189,20 @@ describe('NonBitGoRecoveryCoin PSBT recovery', () => {
 
     render(
       <AlertBannerContext.Provider value={alertState}>
-        <MemoryRouter initialEntries={['/test/non-bitgo-recovery/zec']}>
-          <Routes>
-            <Route
-              path="/:env/non-bitgo-recovery/:coin"
-              element={<NonBitGoRecoveryCoin />}
-            />
-            <Route
-              path="/:env/non-bitgo-recovery/:coin/success"
-              element={<NavigationState />}
-            />
-          </Routes>
-        </MemoryRouter>
+        <SafeRecoverySessionContext.Provider value={safeSessionState}>
+          <MemoryRouter initialEntries={['/test/non-bitgo-recovery/zec']}>
+            <Routes>
+              <Route
+                path="/:env/non-bitgo-recovery/:coin"
+                element={<NonBitGoRecoveryCoin />}
+              />
+              <Route
+                path="/:env/non-bitgo-recovery/:coin/success"
+                element={<NavigationState />}
+              />
+            </Routes>
+          </MemoryRouter>
+        </SafeRecoverySessionContext.Provider>
       </AlertBannerContext.Provider>
     );
 
@@ -250,18 +260,20 @@ describe('NonBitGoRecoveryCoin Solana recovery', () => {
 
     render(
       <AlertBannerContext.Provider value={alertState}>
-        <MemoryRouter initialEntries={['/test/non-bitgo-recovery/sol']}>
-          <Routes>
-            <Route
-              path="/:env/non-bitgo-recovery/:coin"
-              element={<NonBitGoRecoveryCoin />}
-            />
-            <Route
-              path="/:env/non-bitgo-recovery/:coin/success"
-              element={<NavigationState />}
-            />
-          </Routes>
-        </MemoryRouter>
+        <SafeRecoverySessionContext.Provider value={safeSessionState}>
+          <MemoryRouter initialEntries={['/test/non-bitgo-recovery/sol']}>
+            <Routes>
+              <Route
+                path="/:env/non-bitgo-recovery/:coin"
+                element={<NonBitGoRecoveryCoin />}
+              />
+              <Route
+                path="/:env/non-bitgo-recovery/:coin/success"
+                element={<NavigationState />}
+              />
+            </Routes>
+          </MemoryRouter>
+        </SafeRecoverySessionContext.Provider>
       </AlertBannerContext.Provider>
     );
 
@@ -274,5 +286,126 @@ describe('NonBitGoRecoveryCoin Solana recovery', () => {
         JSON.stringify({ coin: 'sol' })
       );
     });
+  });
+});
+
+describe('NonBitGoRecoveryCoin Safe keycard routing', () => {
+  const setSafeSession = vi.fn();
+  const isSafeKeycard = vi.fn();
+  const setBitGoEnvironment = vi.fn();
+
+  function renderCoin(coin: string) {
+    const alertState: [
+      string | undefined,
+      Dispatch<SetStateAction<string | undefined>>,
+    ] = [undefined, vi.fn()];
+    const sessionState: [
+      SafeWalletRequest | undefined,
+      Dispatch<SetStateAction<SafeWalletRequest | undefined>>,
+    ] = [undefined, setSafeSession];
+    render(
+      <AlertBannerContext.Provider value={alertState}>
+        <SafeRecoverySessionContext.Provider value={sessionState}>
+          <MemoryRouter initialEntries={[`/test/non-bitgo-recovery/${coin}`]}>
+            <Routes>
+              <Route
+                path="/:env/non-bitgo-recovery/:coin"
+                element={<NonBitGoRecoveryCoin />}
+              />
+              <Route
+                path="/:env/non-bitgo-recovery/:coin/safe"
+                element={<output data-testid="safe-route" />}
+              />
+              <Route
+                path="/:env/non-bitgo-recovery/:coin/success"
+                element={<NavigationState />}
+              />
+            </Routes>
+          </MemoryRouter>
+        </SafeRecoverySessionContext.Provider>
+      </AlertBannerContext.Provider>
+    );
+  }
+
+  beforeEach(() => {
+    setSafeSession.mockReset();
+    isSafeKeycard.mockReset();
+    setBitGoEnvironment.mockReset().mockResolvedValue(undefined);
+    writeFile.mockResolvedValue(undefined);
+    window.commands = {
+      setBitGoEnvironment,
+      recover: recover.mockReset().mockResolvedValue({ transactionHex }),
+      showSaveDialog: vi
+        .fn()
+        .mockResolvedValue({ filePath: '/tmp/recovery.json' }),
+      writeFile,
+    } as unknown as typeof window.commands;
+    window.queries = {
+      getChain: vi.fn().mockResolvedValue('tbtc'),
+      isSafeKeycard,
+    } as unknown as typeof window.queries;
+  });
+
+  it('stores the keycard in memory and opens discovery for a Safe keycard', async () => {
+    isSafeKeycard.mockResolvedValue(true);
+    renderCoin('tbtc');
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Recover Blockchain Funds' })
+    );
+
+    await waitFor(() => screen.getByTestId('safe-route'));
+    expect(setSafeSession).toHaveBeenCalledWith(
+      expect.objectContaining({
+        derivationCoin: 'tbtc',
+        recoverCoin: 'tbtc',
+        mode: 'signed',
+        password: 'wallet-passphrase',
+      })
+    );
+    expect(recover).not.toHaveBeenCalled();
+  });
+
+  it('leaves a normal keycard on the standard flow', async () => {
+    isSafeKeycard.mockResolvedValue(false);
+    renderCoin('tbtc');
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Recover Blockchain Funds' })
+    );
+
+    await waitFor(() =>
+      expect(screen.getByTestId('navigation-state').textContent).toBe(
+        JSON.stringify({ txHex: transactionHex })
+      )
+    );
+    expect(setSafeSession).not.toHaveBeenCalled();
+    expect(recover).toHaveBeenCalledTimes(1);
+  });
+
+  it('never asks about a Safe for a coin that is not enabled for Safes', async () => {
+    renderCoin('tzec');
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Recover Blockchain Funds' })
+    );
+
+    await waitFor(() => expect(recover).toHaveBeenCalledTimes(1));
+    expect(isSafeKeycard).not.toHaveBeenCalled();
+    expect(setSafeSession).not.toHaveBeenCalled();
+  });
+
+  it('does not start a recovery when the Safe check itself fails', async () => {
+    isSafeKeycard.mockRejectedValue(new Error('keycard check failed'));
+    renderCoin('tbtc');
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Recover Blockchain Funds' })
+    );
+
+    await waitFor(() => expect(isSafeKeycard).toHaveBeenCalled());
+    expect(recover).not.toHaveBeenCalled();
+    expect(setSafeSession).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('safe-route')).toBeNull();
   });
 });

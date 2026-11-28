@@ -2198,6 +2198,21 @@ export const nonBitgoRecoveryCoins: Record<BitgoEnv, readonly CoinMetadata[]> =
     ] as const,
   };
 
+// Coins whose Safe keycards can be recovered. A coin belongs here only once
+// its Safe recovery path is covered by the installed SDK (currently UTXO).
+export const safeRecoveryCoins: Record<BitgoEnv, readonly CoinMetadata[]> = {
+  prod: [
+    allCoinMetas.btc,
+    allCoinMetas.bch,
+    allCoinMetas.bcha,
+    allCoinMetas.btg,
+    allCoinMetas.ltc,
+    allCoinMetas.dash,
+    allCoinMetas.doge,
+  ],
+  test: [allCoinMetas.tbtc, allCoinMetas.tdoge],
+};
+
 export const wrongChainRecoveryCoins: Record<
   BitgoEnv,
   Record<string, readonly CoinMetadata[]>
