@@ -1,11 +1,12 @@
 import { useNavigate, useParams } from 'react-router-dom';
 import { CoinsSelectAutocomplete } from '~/components';
 import { BackToHomeHelperText } from '~/components/BackToHomeHelperText';
-import { useAlertBanner } from '~/contexts';
+import { useAlertBanner, useSafeRecoverySession } from '~/contexts';
 import {
   assert,
   getEthLikeRecoveryChainId,
   getTokenChain,
+  getTxHex,
   isRecoveryTransaction,
   recoverWithToken,
   safeEnv,
@@ -17,6 +18,7 @@ import type {
 } from '@bitgo/abstract-utxo';
 import {
   nonBitgoRecoveryCoins,
+  safeRecoveryCoins,
   prodEvmNonBitgoRecoveryCoins,
   testEvmNonBitgoRecoveryCoins,
   tokenParentCoins,
@@ -30,6 +32,7 @@ import { EthLikeTokenForm } from './EthLikeTokenForm';
 import { EthereumForm } from './EthLikeForm';
 import { EthereumWForm } from './EthereumWForm';
 import { UtxoForm, UTXO_COIN_CONFIGS } from './UtxoForm';
+import { toUtxoSafeRequest } from './safeHandoff';
 import { PolkadotForm } from './PolkadotForm';
 import { RippleForm } from './RippleForm';
 import { SolanaForm } from './SolanaForm';
@@ -51,28 +54,6 @@ import { TonForm } from './TonForm';
 import { TonTokenForm } from './TonTokenForm';
 import { IotaForm } from './IotaForm';
 import { TezosForm } from './TezosForm';
-
-function getTxHex(value: unknown): string | undefined {
-  if (typeof value !== 'object' || value === null) {
-    return undefined;
-  }
-
-  if (
-    'txHex' in value &&
-    typeof value.txHex === 'string' &&
-    value.txHex.length > 0
-  ) {
-    return value.txHex;
-  }
-  if (
-    'transactionHex' in value &&
-    typeof value.transactionHex === 'string' &&
-    value.transactionHex.length > 0
-  ) {
-    return value.transactionHex;
-  }
-  return undefined;
-}
 
 const evmCoins = [
   'eth',
@@ -139,6 +120,7 @@ function Form() {
   const bitGoEnvironment = safeEnv(env);
   const [, setAlert] = useAlertBanner();
   const navigate = useNavigate();
+  const [, setSafeSession] = useSafeRecoverySession();
 
   switch (coin) {
     case 'btc':
@@ -169,6 +151,23 @@ function Form() {
             setAlert(undefined);
             setSubmitting(true);
             try {
+              const safeRequest = safeRecoveryCoins[bitGoEnvironment].some(
+                meta => meta.value === coin
+              )
+                ? await toUtxoSafeRequest(coin, values)
+                : undefined;
+              if (safeRequest) {
+                await window.commands.setBitGoEnvironment(
+                  bitGoEnvironment,
+                  coin,
+                  passApiKeyToEnv ? values.apiKey : undefined
+                );
+                setSafeSession(safeRequest);
+                navigate(
+                  `/${bitGoEnvironment}/non-bitgo-recovery/${coin}/safe`
+                );
+                return;
+              }
               await window.commands.setBitGoEnvironment(
                 bitGoEnvironment,
                 coin,

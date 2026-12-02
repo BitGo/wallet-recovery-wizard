@@ -16,6 +16,10 @@ import { BroadcastTransactionIndex } from './BroadcastTransactionIndex';
 import { SuccessfulBroadcastTransaction } from './SuccessfulBroadcastTransaction';
 import { BroadcastTransactionCoin } from './BroadcastTransactionCoin';
 import { V1BtcSweep } from '~/containers/V1BtcSweep';
+import {
+  SafeDiscovery,
+  SafeRecoverySessionProvider,
+} from '~/containers/SafeRecovery';
 import SignPsbt from '~/containers/SignPsbt';
 
 export default function App() {
@@ -33,7 +37,10 @@ export default function App() {
         }
       >
         <Route index element={<NonBitGoRecoveryIndex />} />
-        <Route path=":coin" element={<NonBitGoRecoveryCoin />} />
+        <Route element={<SafeRecoverySessionProvider />}>
+          <Route path=":coin" element={<NonBitGoRecoveryCoin />} />
+          <Route path=":coin/safe" element={<SafeDiscovery />} />
+        </Route>
         <Route path=":coin/success" element={<SuccessfulRecovery />} />
       </Route>
       <Route

@@ -1,7 +1,3 @@
-import type {
-  BackupKeyRecoveryTransansaction,
-  FormattedOfflineVaultTxInfo,
-} from '@bitgo/abstract-utxo';
 import {
   coins,
   EthereumNetwork,
@@ -117,20 +113,49 @@ export function assert(condition: boolean, message: string) {
   }
 }
 
-export function isRecoveryTransaction(
-  value: BackupKeyRecoveryTransansaction | FormattedOfflineVaultTxInfo
-) {
+export function isRecoveryTransaction(value: object) {
   return (
-    ('txHex' in value && !!value['txHex']) ||
-    ('txBase64' in value && !!value['txBase64']) ||
-    ('transactionHex' in value && !!value['transactionHex']) ||
-    ('tx' in value && !!value['tx']) ||
-    ('transaction' in value && !!value['transaction']) ||
-    ('txid' in value && !!value['txid']) ||
-    ('serializedTx' in value && !!value['serializedTx']) ||
-    ('txRequests' in value && !!value['txRequests']) ||
-    ('transactions' in value && !!value['transactions']) ||
-    ('signableHex' in value && !!value['signableHex'])
+    ('txHex' in value && !!value.txHex) ||
+    ('txBase64' in value && !!value.txBase64) ||
+    ('transactionHex' in value && !!value.transactionHex) ||
+    ('tx' in value && !!value.tx) ||
+    ('transaction' in value && !!value.transaction) ||
+    ('txid' in value && !!value.txid) ||
+    ('serializedTx' in value && !!value.serializedTx) ||
+    ('txRequests' in value && !!value.txRequests) ||
+    ('transactions' in value && !!value.transactions) ||
+    ('signableHex' in value && !!value.signableHex)
+  );
+}
+
+export function getTxHex(value: unknown): string | undefined {
+  if (typeof value !== 'object' || value === null) {
+    return undefined;
+  }
+
+  if (
+    'txHex' in value &&
+    typeof value.txHex === 'string' &&
+    value.txHex.length > 0
+  ) {
+    return value.txHex;
+  }
+  if (
+    'transactionHex' in value &&
+    typeof value.transactionHex === 'string' &&
+    value.transactionHex.length > 0
+  ) {
+    return value.transactionHex;
+  }
+  return undefined;
+}
+
+// Electron prefixes errors thrown by an IPC handler with the channel name.
+export function ipcErrorMessage(err: unknown): string {
+  const message = err instanceof Error ? err.message : String(err);
+  return message.replace(
+    /^Error invoking remote method '[^']+': (Error: )?/,
+    ''
   );
 }
 
