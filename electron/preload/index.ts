@@ -4,6 +4,7 @@
 
 import type {
   BackupKeyRecoveryTransansaction,
+  BitGoV1Unspent,
   CrossChainRecoverySigned,
   CrossChainRecoveryUnsigned,
   FormattedOfflineVaultTxInfo,
@@ -53,6 +54,11 @@ import type {
 
 type User = { username: string };
 
+type V1Unspent = BitGoV1Unspent & {
+  redeemScript: string;
+  [key: string]: unknown;
+};
+
 type Commands = {
   broadcastTransaction(
     coin: string,
@@ -64,6 +70,10 @@ type Commands = {
   ): Promise<Error | BroadcastableSweepTransaction>;
   unlock(otp: string);
   sweepV1(coin: string, parameters: V1SweepParams): ReturnType<typeof v1Sweep>;
+  getV1Unspents(
+    coin: string,
+    walletId: string
+  ): Promise<Error | { unspents: V1Unspent[] }>;
   recoverConsolidations(
     coin: string,
     params:
@@ -228,6 +238,9 @@ const commands: Commands = {
   },
   sweepV1(coin, parameters) {
     return ipcRenderer.invoke('sweepV1', coin, parameters);
+  },
+  getV1Unspents(coin, walletId) {
+    return ipcRenderer.invoke('getV1Unspents', coin, walletId);
   },
   recoverConsolidations(
     coin: string,

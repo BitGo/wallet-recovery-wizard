@@ -4,6 +4,7 @@
 
 import type {
   BackupKeyRecoveryTransansaction,
+  BitGoV1Unspent,
   CrossChainRecoverySigned,
   CrossChainRecoveryUnsigned,
   FormattedOfflineVaultTxInfo,
@@ -74,6 +75,11 @@ import { EvmCcrNonBitgoCoinConfigType } from '~/helpers/config';
 
 type User = { username: string };
 
+type V1Unspent = BitGoV1Unspent & {
+  redeemScript: string;
+  [key: string]: unknown;
+};
+
 type Commands = {
   broadcastTransaction(
     coin: string,
@@ -96,6 +102,10 @@ type Commands = {
   ): Promise<Error | BroadcastableSweepTransaction>;
   unlock(otp: string);
   sweepV1(coin: string, parameters);
+  getV1Unspents(
+    coin: string,
+    walletId: string
+  ): Promise<Error | { unspents: V1Unspent[] }>;
   recoverConsolidations(
     coin: string,
     params:

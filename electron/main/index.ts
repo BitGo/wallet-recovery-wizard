@@ -787,6 +787,31 @@ async function createWindow() {
   });
 
   ipcMain.handle(
+    'getV1Unspents',
+    async (event, coin: string, walletId: string) => {
+      if (!walletId) {
+        return new Error('walletId is required');
+      }
+      switch (coin) {
+        case 'btc':
+        case 'tbtc': {
+          try {
+            const v1Wallet = (await sdk.wallets().get({ id: walletId })) as {
+              unspents(params: { minConfirms: number }): Promise<unknown[]>;
+            };
+            const unspents = await v1Wallet.unspents({ minConfirms: 1 });
+            return { unspents };
+          } catch (e: unknown) {
+            return new Error(handleSdkError(e));
+          }
+        }
+        default:
+          return new Error(`Coin: ${coin} does not support v1 wallets`);
+      }
+    }
+  );
+
+  ipcMain.handle(
     'recoverWithPsbt',
     async (event, coin: string, params: RecoverWithPsbtParams) => {
       if (!isUtxoCoin(coin)) throw new Error(`Unsupported coin: ${coin}`);
