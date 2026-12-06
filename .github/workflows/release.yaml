@@ -62,7 +62,7 @@ jobs:
 
   mac-build:
     name: Create Mac release
-    runs-on: macos-14
+    runs-on: macos-26
     needs:
       - get-current-state
     env:
@@ -87,7 +87,7 @@ jobs:
 
   mac-build_intel:
     name: Create Mac Intel release
-    runs-on: macos-15-intel
+    runs-on: macos-26-intel
     needs:
       - get-current-state
     env:
