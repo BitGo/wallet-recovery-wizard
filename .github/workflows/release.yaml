@@ -62,7 +62,7 @@ jobs:
 
   mac-build:
     name: Create Mac release
-    runs-on: macos-14
+    runs-on: macos-15
     needs:
       - get-current-state
     env:
