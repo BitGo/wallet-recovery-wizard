@@ -123,6 +123,8 @@ import { Xtz, Txtz } from '@bitgo/sdk-coin-xtz';
 import { Ton, Tton, JettonToken } from '@bitgo/sdk-coin-ton';
 import { Tempo, Tip20Token } from '@bitgo/sdk-coin-tempo';
 
+import { installMirrorNodeAccountBalance } from '../hbarMirrorBalance';
+
 const bip32 = BIP32Factory(ecc);
 
 // Set application name for Windows 10+ notifications
@@ -251,6 +253,9 @@ sdk.register('kavacosmos', CosmosSharedCoin.createInstance);
 sdk.register('tkavacosmos', CosmosSharedCoin.createInstance);
 sdk.register('dydxcosmos', CosmosSharedCoin.createInstance);
 sdk.register('tdydxcosmos', CosmosSharedCoin.createInstance);
+// CSHLD-2574: Hedera consensus nodes removed AccountBalanceQuery in v0.77,
+// so HBAR recovery balances are read from the mirror node instead.
+installMirrorNodeAccountBalance();
 sdk.register('hbar', Hbar.createInstance);
 sdk.register('thbar', Thbar.createInstance);
 sdk.register('algo', Algo.createInstance);
