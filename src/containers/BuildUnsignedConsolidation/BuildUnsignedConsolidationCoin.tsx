@@ -164,6 +164,8 @@ function ConsolidationForm({ coin, environment }: ConsolidationFormProps) {
     }
     case 'ada':
     case 'tada':
+    case 'dot':
+    case 'tdot':
       return (
         <GenericEcdsaForm
           onSubmit={async (values, { setSubmitting }) => {
@@ -235,8 +237,6 @@ function ConsolidationForm({ coin, environment }: ConsolidationFormProps) {
           }}
         />
       );
-    case 'dot':
-    case 'tdot':
     case 'tao':
     case 'ttao':
     case 'sui':
